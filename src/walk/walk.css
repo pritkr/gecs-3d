@@ -1,0 +1,577 @@
+@import "@fontsource-variable/space-grotesk";
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  font: 500 13.5px/19px system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  color: #f6f7f4;
+  --inset: 20px;
+  --ink: rgba(11, 16, 17, 0.64);
+  --ink-strong: rgba(10, 14, 15, 0.84);
+  --ink-hover: rgba(24, 32, 33, 0.82);
+  --edge: 1px solid rgba(255, 255, 255, 0.12);
+  --edge-hover: rgba(255, 255, 255, 0.28);
+  --shadow:
+    0 12px 34px rgba(0, 0, 0, 0.42),
+    0 2px 8px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+  --glow:
+    0 0 22px rgba(241, 196, 119, 0.34),
+    0 2px 8px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 252, 240, 0.62);
+  --warm: #f2c77d;
+  --warm-hi: #f8d79b;
+  --muted: rgba(226, 232, 229, 0.72);
+  --blur: blur(18px) saturate(1.45);
+}
+[hidden] {
+  display: none !important;
+}
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: radial-gradient(circle at 50% 42%, #1d2928 0%, #0e1414 100%);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font: 500 15px/22px "Space Grotesk Variable", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  gap: 10px;
+}
+canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+canvas:active {
+  cursor: grabbing;
+}
+header {
+  position: fixed;
+  top: calc(var(--inset) + env(safe-area-inset-top));
+  left: calc(var(--inset) + env(safe-area-inset-left));
+  right: calc(var(--inset) + env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 15;
+}
+button,
+a,
+#guide,
+dialog,
+aside,
+#hint-bullet {
+  color: inherit;
+  background: var(--ink);
+  border: var(--edge);
+  border-radius: 10px;
+  font: inherit;
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+button,
+a {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  min-height: 42px;
+  min-width: 42px;
+  letter-spacing: -0.005em;
+  pointer-events: auto;
+  touch-action: manipulation;
+  text-decoration: none;
+  user-select: none;
+}
+button svg {
+  flex: none;
+  opacity: 0.9;
+}
+button span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#return {
+  font-weight: 500;
+}
+#place {
+  margin-right: auto;
+  min-width: 0;
+}
+#help {
+  font: 600 16px/1 "Space Grotesk Variable", system-ui, sans-serif;
+}
+output {
+  position: absolute;
+  clip-path: inset(100%);
+  width: 1px;
+  height: 1px;
+}
+dialog {
+  position: fixed;
+  margin: 0;
+  inset: calc(70px + env(safe-area-inset-top)) auto auto var(--inset);
+  width: min(312px, 94vw);
+  max-height: 68dvh;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--ink-strong);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.62),
+    0 4px 16px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgba(5, 9, 10, 0.42);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+dialog[data-menu="Lighting"] {
+  left: auto;
+  right: 112px;
+}
+dialog[data-menu="Controls"] {
+  margin: auto;
+  inset: 0;
+}
+dialog > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 8px 10px;
+  font: 600 15px/20px "Space Grotesk Variable", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+dialog > button {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  justify-content: space-between;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+dialog > div > button {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 2px 4px 10px;
+  padding: 10px 10px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+.keys dt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+.keys dd {
+  margin: 0;
+  color: var(--muted);
+  text-align: right;
+}
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+  color: #fafaf6;
+  font: 600 10.5px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+#hint-bullet {
+  position: fixed;
+  right: calc(var(--inset) + env(safe-area-inset-right));
+  bottom: calc(var(--inset) + env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: rgba(246, 247, 244, 0.88);
+  font: 600 11px/1.2 system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  z-index: 12;
+}
+#hint-bullet span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+#hint-bullet kbd {
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 10px;
+}
+button[aria-pressed="true"] {
+  color: #121717;
+  font-weight: 600;
+  background: linear-gradient(180deg, var(--warm-hi) 0%, var(--warm) 100%);
+  border-color: rgba(255, 246, 218, 0.65);
+  box-shadow: var(--glow);
+}
+dialog button[aria-pressed="true"]:after {
+  content: "✓";
+  font-weight: 700;
+}
+@media (hover: hover) and (pointer: fine) {
+  button:hover,
+  a:hover {
+    background-color: var(--ink-hover);
+    border-color: var(--edge-hover);
+  }
+  button[aria-pressed="true"]:hover,
+  #views button[aria-pressed="true"]:hover {
+    background: linear-gradient(180deg, #fce0ab 0%, #f4cd87 100%);
+    border-color: rgba(255, 250, 232, 0.82);
+  }
+  dialog > button:hover,
+  #views button:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+  }
+}
+button:active,
+a:active {
+  transform: scale(0.96);
+}
+:focus-visible {
+  outline: 2px solid var(--warm);
+  outline-offset: 2px;
+}
+#stick {
+  position: fixed;
+  pointer-events: none;
+  width: 112px;
+  height: 112px;
+  background: rgba(11, 16, 17, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 50%;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  display: grid;
+  place-items: center;
+}
+#stick i {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(250, 250, 246, 0.82);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+aside {
+  position: fixed;
+  left: var(--inset);
+  top: calc(74px + env(safe-area-inset-top));
+  padding: 8px;
+  font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+aside button {
+  display: inline-flex;
+  min-height: 30px;
+  min-width: 30px;
+  padding: 4px 8px;
+}
+@media (max-width: 759px) {
+  html,
+  body {
+    --inset: 12px;
+  }
+  button,
+  a {
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0 10px;
+  }
+  #light span {
+    display: none;
+  }
+  #light,
+  #full,
+  #help {
+    padding: 0;
+  }
+  #place {
+    gap: 4px;
+    padding: 0 9px;
+  }
+  #hint-bullet {
+    display: none;
+  }
+  dialog[data-menu] {
+    width: 100%;
+    max-width: 100%;
+    inset: auto 0 0;
+    margin: 0;
+    padding: 12px 12px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+    border-bottom: 0;
+  }
+}
+
+#views {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px;
+  gap: 2px;
+  pointer-events: auto;
+  background: var(--ink);
+  border: var(--edge);
+  border-radius: 11px;
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+#views button {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: none;
+  border: 1px solid transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  white-space: nowrap;
+}
+#views button[aria-pressed="true"] {
+  background: linear-gradient(180deg, var(--warm-hi) 0%, var(--warm) 100%);
+  border-color: rgba(255, 246, 218, 0.65);
+  color: #121717;
+  box-shadow: var(--glow);
+}
+#views b,
+#more {
+  display: none;
+}
+#guide {
+  position: fixed;
+  left: calc(var(--inset) + env(safe-area-inset-left));
+  bottom: calc(var(--inset) + env(safe-area-inset-bottom));
+  max-width: min(
+    460px,
+    calc(
+      100% - 2 * var(--inset) - env(safe-area-inset-left) -
+        env(safe-area-inset-right)
+    )
+  );
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 14px;
+  border-radius: 13px;
+}
+#guide h1 {
+  font:
+    600 22px/26px "Space Grotesk Variable",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+#guide p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+#guide div {
+  flex: 1;
+}
+#guide button {
+  font-size: 17px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  a {
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 160ms ease,
+      transform 110ms ease;
+  }
+}
+@media (max-width: 1100px) {
+  #light span {
+    display: none;
+  }
+  #place {
+    max-width: calc(50% - 282px);
+  }
+}
+@media (max-width: 950px) {
+  #views span {
+    display: none;
+  }
+  #views b {
+    display: block;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  #views #tour b {
+    display: none;
+  }
+  #views #tour span {
+    display: block;
+  }
+  #place {
+    max-width: calc(50% - 218px);
+  }
+}
+@media (max-width: 759px) {
+  #views {
+    top: 48px;
+  }
+  #place {
+    max-width: none;
+  }
+  #light,
+  #help {
+    display: none;
+  }
+  #more {
+    display: flex;
+    padding: 0;
+  }
+  #place svg:first-child {
+    display: none;
+  }
+  #guide {
+    padding: 10px 11px;
+    gap: 6px;
+  }
+  #guide h1 {
+    font-size: 18px;
+    line-height: 22px;
+  }
+  #guide p {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  aside {
+    top: 104px;
+  }
+}
+@media (min-width: 370px) and (max-width: 759px) {
+  #views b {
+    display: none;
+  }
+  #views span {
+    display: block;
+  }
+}
+
+#drive { display: none; }
+@media (pointer: coarse) {
+  #hint-bullet { display: none; }
+  main:not(:has(dialog[open])) #drive {
+    display: block;
+    --pad: 24px;
+    --radius: 56px;
+  }
+  #stick {
+    left: calc(var(--pad) + env(safe-area-inset-left));
+    bottom: calc(var(--pad) + env(safe-area-inset-bottom));
+    opacity: .72;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  #stick.moving { bottom: auto; opacity: 1; }
+  #bullet, #sedan {
+    position: fixed;
+    right: calc(var(--pad) + env(safe-area-inset-right));
+    bottom: calc(var(--pad) + var(--radius) - var(--vehicle-height, 48px) - 4px + env(safe-area-inset-bottom));
+    width: 104px;
+    height: var(--vehicle-height, 48px);
+    padding: 0;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    touch-action: manipulation;
+  }
+  #bullet { bottom: calc(var(--pad) + var(--radius) + 4px + env(safe-area-inset-bottom)); }
+  :is(#bullet,#sedan)[aria-pressed="false"] { background: var(--ink-strong); }
+  :is(#bullet,#sedan) svg { width: 20px; height: 20px; }
+  @media (max-height: 420px) {
+    main:not(:has(dialog[open])) #drive { --pad: 16px; --radius: 48px; --vehicle-height: 44px; }
+    #stick { width: 96px; height: 96px; }
+    #stick i { width: 40px; height: 40px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #stick { transition: opacity 140ms; }
+    #stick:not(.moving) i { transition: transform 110ms; }
+  }
+}
+
+#full { width: 44px; height: 44px; flex: none; padding: 0; }
+#full svg { width: 20px; height: 20px; }
+
+#quality { width: 44px; padding: 0; flex: none; }
+dialog[data-menu="Quality"] > button + button { margin-top: 6px; }
+@media (min-width: 760px) {
+  dialog[data-menu="Quality"] {
+    width: 240px;
+    left: auto;
+    right: calc(var(--inset) + env(safe-area-inset-right));
+  }
+}
+@media (max-width: 759px) { #quality { display: none; } }

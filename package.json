@@ -1,0 +1,23 @@
+{
+  "name": "sheikhpura-3d-worlds",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "check": "bun check",
+    "test": "bun test",
+    "build": "bun run check && vite build --mode campus && bun scripts/stage-campus.ts",
+    "preview": "vite preview --outDir dist-campus"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.19.3",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "vite": "^8.4.4"
+  }
+}

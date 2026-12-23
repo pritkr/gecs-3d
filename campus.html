@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17201f">
+  <title>GEC Sheikhpura · 3D Campus</title>
+  <link rel="icon" href="/art/gec-crest.png">
+  <script>
+    const url = new URL(location.href);
+    if (!["campus","tour","walk"].some(key => url.searchParams.has(key))) {
+      url.searchParams.set("campus","tps");
+      history.replaceState(null,"",url);
+    }
+  </script>
+  <script type="module" src="/src/walk/main.ts"></script>
+</head>
+<body style="margin:0;background:#17201f;color:#fafaf6">
+  <div id="loading">Opening GEC Sheikhpura…</div>
+</body>
+</html>
